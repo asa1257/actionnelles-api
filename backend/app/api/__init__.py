@@ -1,6 +1,8 @@
 from app.api.health import health_bp
+from app.api.auth.routes import auth_bp
 
 
 def register_blueprints(app):
     prefix = app.config["API_PREFIX"]
     app.register_blueprint(health_bp, url_prefix=prefix)
+    app.register_blueprint(auth_bp, url_prefix=prefix)

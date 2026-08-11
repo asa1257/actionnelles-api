@@ -4,6 +4,7 @@ from flask import Flask
 from app.config import config_by_name
 from app.extensions import db, migrate, jwt
 from app.api import register_blueprints
+from app.core.errors import register_error_handlers
 
 
 def create_app(config_name=None):
@@ -19,6 +20,7 @@ def create_app(config_name=None):
     from app import models  # noqa: F401
 
     register_blueprints(app)
+    register_error_handlers(app)
 
     @app.cli.command("seed")
     def seed_command():
