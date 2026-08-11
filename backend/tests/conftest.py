@@ -9,6 +9,9 @@ def app():
     app = create_app("testing")
     with app.app_context():
         _db.create_all()
+        from app.seeds import run_seeds
+        
+        run_seeds()
         yield app
         _db.session.remove()
         _db.drop_all()
