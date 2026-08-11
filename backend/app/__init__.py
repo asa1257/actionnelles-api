@@ -15,9 +15,18 @@ def create_app(config_name=None):
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
-    
-    from app import models # noqua: F401
+
+    from app import models  # noqa: F401
 
     register_blueprints(app)
+
+    @app.cli.command("seed")
+    def seed_command():
+        """Insere les donnees de reference (categories, garanties, produits)."""
+        from app.seeds import run_seeds
+
+        result = run_seeds()
+        for key, count in result.items():
+            print(f"{key}: {count} cree(s)")
 
     return app
