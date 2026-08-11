@@ -151,3 +151,39 @@ def test_produit_papillon():
     assert result.total == Decimal("45181") + Decimal("390000") + Decimal("16800")
     assert result.total == Decimal("451981")
     assert all(line.included for line in result.lines)
+
+def test_tierce_collision_165_pourcent():
+    engine = PricingEngine()
+    vehicle = VehicleData(
+        first_registration_date=date(2024, 1, 1),
+        fiscal_power=6,
+        category_code="201",
+        new_value=Decimal("10000000"),
+    )
+    result = engine.compute(vehicle, [TIERCE_COLLISION], REFERENCE)
+    assert result.total == Decimal("165000")
+
+
+def test_tierce_collision_exclue_au_dela_de_8_ans():
+    engine = PricingEngine()
+    vehicle = VehicleData(
+        first_registration_date=date(2017, 1, 1),
+        fiscal_power=6,
+        category_code="201",
+        new_value=Decimal("10000000"),
+    )
+    result = engine.compute(vehicle, [TIERCE_COLLISION], REFERENCE)
+    assert result.total == Decimal("0")
+    assert result.lines[0].included is False
+
+
+def test_incendie_sur_valeur_venale():
+    engine = PricingEngine()
+    vehicle = VehicleData(
+        first_registration_date=date(2024, 1, 1),
+        fiscal_power=6,
+        category_code="201",
+        market_value=Decimal("12000000"),
+    )
+    result = engine.compute(vehicle, [INCENDIE], REFERENCE)
+    assert result.total == Decimal("18000")
