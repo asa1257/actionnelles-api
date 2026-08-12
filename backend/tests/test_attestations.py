@@ -60,12 +60,11 @@ def full_flow(client, email="awa@test.ci"):
 
 
 def pdf_text(subscription_id):
-    from app.extensions import db
     from app.models import Attestation
+    from app.services.attestation_service import attestation_file_path
 
     attestation = Attestation.query.filter_by(subscription_id=subscription_id).first()
-    return PdfReader(attestation.pdf_path).pages[0].extract_text()
-
+    return PdfReader(attestation_file_path(attestation)).pages[0].extract_text()
 
 # --- Periode de couverture ---
 
@@ -186,17 +185,17 @@ def test_souscription_inexistante(client):
 # --- Le fichier PDF ---
 
 def test_fichier_pdf_cree_sur_disque(client):
-    from pathlib import Path
-
     from app.models import Attestation
+    from app.services.attestation_service import attestation_file_path
 
     _, _, subscription, _ = full_flow(client)
 
     attestation = Attestation.query.filter_by(
         subscription_id=subscription["id"]
     ).first()
-    chemin = Path(attestation.pdf_path)
+    chemin = attestation_file_path(attestation)
 
+    assert attestation.pdf_path == f"{attestation.attestation_number}.pdf"
     assert chemin.exists()
     assert chemin.read_bytes().startswith(b"%PDF")
 

@@ -28,8 +28,16 @@ def _is_admin(user_id: str) -> bool:
     return user is not None and user.role == UserRole.ADMIN.value
 
 
+def _project_root() -> Path:
+    """Racine de backend/ : app.root_path pointe sur backend/app."""
+    return Path(current_app.root_path).parent
+
+
 def _storage_dir() -> Path:
-    return Path(current_app.config["ATTESTATION_STORAGE_DIR"])
+    configured = Path(current_app.config["ATTESTATION_STORAGE_DIR"])
+    if not configured.is_absolute():
+        configured = _project_root() / configured
+    return configured
 
 
 def _verification_url(token: str) -> str:
@@ -60,7 +68,6 @@ def _included_guarantee_names(subscription: Subscription) -> list[str]:
 def _full_address(insured) -> str | None:
     parts = [insured.address, insured.city]
     return ", ".join(part for part in parts if part) or None
-
 
 def issue_attestation(subscription_id: str) -> Attestation:
     subscription = db.session.get(Subscription, subscription_id)
@@ -106,13 +113,14 @@ def issue_attestation(subscription_id: str) -> Attestation:
         issued_on=date.today(),
     )
 
-    pdf_path = _storage_dir() / f"{number}.pdf"
-    render_attestation_pdf(data, pdf_path)
+    file_name = f"{number}.pdf"
+    file_path = _storage_dir() / file_name
+    render_attestation_pdf(data, file_path)
 
     attestation = Attestation(
         subscription_id=subscription.id,
         attestation_number=number,
-        pdf_path=str(pdf_path),
+        pdf_path=file_name,
         qr_token=token,
     )
     db.session.add(attestation)
@@ -121,7 +129,7 @@ def issue_attestation(subscription_id: str) -> Attestation:
         db.session.commit()
     except Exception:
         db.session.rollback()
-        pdf_path.unlink(missing_ok=True)
+        file_path.unlink(missing_ok=True)
         raise
 
     return attestation
@@ -143,9 +151,18 @@ def get_attestation(user_id: str, subscription_id: str) -> Attestation:
 
 
 def attestation_file_path(attestation: Attestation) -> Path:
-    path = Path(attestation.pdf_path)
+    stored = Path(attestation.pdf_path)
+
+    if stored.is_absolute():
+        path = stored
+    elif stored.parent == Path("."):
+        path = _storage_dir() / stored
+    else:
+        path = _project_root() / stored
+
     if not path.exists():
         raise NotFoundError("Le fichier de l'attestation est introuvable.")
+
     return path
 
 
