@@ -25,7 +25,10 @@ class Subscription(UUIDMixin, TimestampMixin, db.Model):
         db.String(30), nullable=False, default=SubscriptionStatus.PENDING.value
     )
     price = db.Column(db.Numeric(15, 2), nullable=False)
-
+    
+    coverage_start_date = db.Column(db.Date, nullable=True)
+    coverage_end_date = db.Column(db.Date, nullable=True)
+    
     simulation = db.relationship("Simulation", back_populates="subscription")
     user = db.relationship("User", back_populates="subscriptions")
     vehicle = db.relationship(

@@ -1,7 +1,8 @@
-from datetime import timezone
+from datetime import date ,timezone
 
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
+from app.domain.subscriptions.coverage import compute_coverage_period
 
 from app.core.errors import (
     ConflictError,
@@ -162,6 +163,11 @@ def validate_subscription(subscription_id: str) -> Subscription:
 
     if subscription.status == SubscriptionStatus.VALIDATED.value:
         return subscription
+
+    if subscription.coverage_start_date is None:
+        start, end = compute_coverage_period(date.today())
+        subscription.coverage_start_date = start
+        subscription.coverage_end_date = end
 
     subscription.status = SubscriptionStatus.VALIDATED.value
     db.session.commit()

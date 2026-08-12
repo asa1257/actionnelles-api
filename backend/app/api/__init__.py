@@ -3,7 +3,7 @@ from app.api.auth.routes import auth_bp
 from app.api.products.routes import products_bp
 from app.api.simulations.routes import simulations_bp
 from app.api.subscriptions.routes import subscriptions_bp
-
+from app.api.attestations.routes import attestations_bp
 
 
 def register_blueprints(app):
@@ -13,3 +13,4 @@ def register_blueprints(app):
     app.register_blueprint(products_bp, url_prefix=prefix)
     app.register_blueprint(simulations_bp, url_prefix=prefix)
     app.register_blueprint(subscriptions_bp, url_prefix=prefix)
+    app.register_blueprint(attestations_bp, url_prefix=prefix)

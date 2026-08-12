@@ -15,6 +15,11 @@ class Config:
 
     PDF_STORAGE_PATH = os.getenv("PDF_STORAGE_PATH", "./storage")
     API_PREFIX = "/api/v1"
+    
+    ATTESTATION_STORAGE_DIR = os.getenv(
+        "ATTESTATION_STORAGE_DIR", os.path.join("instance", "attestations")
+    )
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:5000")
 
 
 class DevelopmentConfig(Config):
