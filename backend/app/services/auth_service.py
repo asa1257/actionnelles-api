@@ -54,7 +54,7 @@ def authenticate_user(data):
 
 
 def refresh_access_token(user_id):
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
 
     if user is None or not user.is_active:
         raise UnauthorizedError("Compte invalide ou desactive.")

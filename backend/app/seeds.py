@@ -119,6 +119,7 @@ def seed_products():
             name=data["name"],
             description=data["description"],
         )
+        db.session.add(product)
 
         for guarantee_code in data["guarantees"]:
             guarantee = Guarantee.query.filter_by(code=guarantee_code).first()
@@ -126,7 +127,6 @@ def seed_products():
                 raise ValueError(f"Garantie introuvable : {guarantee_code}")
             product.guarantees.append(guarantee)
 
-        db.session.add(product)
         created += 1
     return created
 
