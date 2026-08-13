@@ -78,11 +78,11 @@ def create_simulation(user_id: str, data: dict):
 
 
 def get_simulation(user_id: str, simulation_id: str):
-    simulation = Simulation.query.get(simulation_id)
+    simulation = db.session.get(Simulation, simulation_id)
     if simulation is None:
         raise NotFoundError("Simulation introuvable.")
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     is_admin = user is not None and user.role == UserRole.ADMIN.value
 
     if simulation.user_id != user_id and not is_admin:
@@ -92,7 +92,7 @@ def get_simulation(user_id: str, simulation_id: str):
 
 
 def list_simulations(user_id: str, page: int = 1, per_page: int = 20):
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     query = Simulation.query
 
     if user is None or user.role != UserRole.ADMIN.value:

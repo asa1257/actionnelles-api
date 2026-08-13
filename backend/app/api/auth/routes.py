@@ -131,7 +131,9 @@ def me():
         401:
           description: Jeton absent ou expire
     """
+    from app.extensions import db
     from app.models import User
 
-    user = User.query.get(get_jwt_identity())
+    user = db.session.get(User, get_jwt_identity())
+    
     return jsonify({"user": user_schema.dump(user)}), 200
