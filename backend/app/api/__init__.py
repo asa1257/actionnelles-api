@@ -4,6 +4,7 @@ from app.api.products.routes import products_bp
 from app.api.simulations.routes import simulations_bp
 from app.api.subscriptions.routes import subscriptions_bp
 from app.api.attestations.routes import attestations_bp
+from app.api.docs import build_swagger_ui_blueprint, docs_bp
 
 
 def register_blueprints(app):
@@ -14,3 +15,5 @@ def register_blueprints(app):
     app.register_blueprint(simulations_bp, url_prefix=prefix)
     app.register_blueprint(subscriptions_bp, url_prefix=prefix)
     app.register_blueprint(attestations_bp, url_prefix=prefix)
+    app.register_blueprint(docs_bp, url_prefix=prefix)
+    app.register_blueprint(build_swagger_ui_blueprint(prefix))
