@@ -5,7 +5,7 @@ from app.config import config_by_name
 from app.extensions import db, migrate, jwt
 from app.api import register_blueprints
 from app.core.errors import register_error_handlers
-
+from app.cli import register_cli
 
 def create_app(config_name=None):
     config_name = config_name or os.getenv("FLASK_ENV", "development")
@@ -21,6 +21,7 @@ def create_app(config_name=None):
 
     register_blueprints(app)
     register_error_handlers(app)
+    register_cli(app)
 
     @app.cli.command("seed")
     def seed_command():
