@@ -1,16 +1,41 @@
 services:
-  postgres:
+  db:
     image: postgres:16
     container_name: actionelles_db
-    restart: unless-stopped
     environment:
-      POSTGRES_DB: actionelles
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: actionelles
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d actionelles"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+  api:
+    build: .
+    container_name: actionelles_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/actionelles
+      SECRET_KEY: ${SECRET_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ACCESS_TOKEN_EXPIRES: 900
+      JWT_REFRESH_TOKEN_EXPIRES: 2592000
+      ATTESTATION_STORAGE_DIR: /app/instance/attestations
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:5000}
+    ports:
+      - "5000:5000"
+    volumes:
+      - attestations:/app/instance/attestations
 
 volumes:
-  postgres_data:
+  pgdata:
+  attestations:
